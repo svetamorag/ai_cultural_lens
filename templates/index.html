@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cultural Image Localization</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Cultural Lens</h1>
+            <p class="subtitle">AI-Powered Image Localization & Adaptation</p>
+        </header>
+
+        <div class="card">
+            <form action="/localize" method="post" enctype="multipart/form-data" onsubmit="showLoading()">
+                <div class="form-group">
+                    <label for="file">Upload Image</label>
+                    <input type="file" id="file" name="file" accept="image/jpeg, image/png" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="target_culture">Target Culture</label>
+                    <input type="text" id="target_culture" name="target_culture"
+                        placeholder="e.g., Japanese, Brazilian, Cyberpunk" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="additional_prompt">Additional Instructions (Optional)</label>
+                    <textarea id="additional_prompt" name="additional_prompt" rows="10"
+                        placeholder="e.g., Make it futuristic, add neon lights, ensure it looks like a painting..."></textarea>
+                </div>
+
+                {% if error %}
+                <div class="error-log">
+                    <h3>Error Log</h3>
+                    <pre>{{ error }}</pre>
+                </div>
+                {% endif %}
+
+                <button type="submit">Localize Image</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="loading-overlay" id="loading">
+        <div class="spinner"></div>
+        <h2>Analyzing & Adapting...</h2>
+        <p>This may take a few moments.</p>
+    </div>
+
+    <script>
+        function showLoading() {
+            document.getElementById('loading').classList.add('active');
+        }
+    </script>
+</body>
+
+</html>

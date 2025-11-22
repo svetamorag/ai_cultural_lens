@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Localization Results</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Results</h1>
+            <p class="subtitle">Adapted for {{ target_culture }}</p>
+        </header>
+
+        <div class="results-grid">
+            <!-- Original Image Column -->
+            <div class="card">
+                <h3>Original Image</h3>
+                <div class="image-container">
+                    <img src="{{ url_for('uploaded_file', filename=original_filename) }}" alt="Original">
+                </div>
+
+                <div class="analysis-section">
+                    <h4>Cultural Inventory</h4>
+                    <div class="analysis-item">
+                        <strong>Mood:</strong> {{ analysis.overall_mood }}
+                    </div>
+                    <div class="analysis-item">
+                        <strong>Style:</strong> {{ analysis.style }}
+                    </div>
+
+                    <div class="analysis-item">
+                        <strong>Cultural Markers:</strong>
+                        <ul style="list-style: none; padding: 0;">
+                            {% for marker in analysis.cultural_markers %}
+                            <li style="margin-bottom: 0.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid #eee;">
+                                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                                    <strong>{{ marker.element }}</strong>
+                                    <span class="tag" style="font-size: 0.7em; padding: 2px 6px;">{{ marker.category
+                                        }}</span>
+                                </div>
+                                <div style="font-size: 0.9em; color: #666;">{{ marker.source_function }}</div>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <div class="analysis-item">
+                        <strong>Visual Elements:</strong>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.25rem;">
+                            {% for item in analysis.visual_elements %}
+                            <span class="tag">{{ item }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Localized Image Column -->
+            <div class="card">
+                <h3>Localized Image</h3>
+                <div class="image-container">
+                    <img src="{{ url_for('generated_file', filename=generated_filename) }}" alt="Localized">
+                </div>
+
+                <div class="analysis-section">
+                    <h4>Adaptations</h4>
+
+                    <div class="analysis-item">
+                        <strong>Cultural Translation Map:</strong>
+                        <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.5rem;">
+                            {% for item in translation.cultural_translation_map %}
+                            <div
+                                style="background: rgba(0,0,0,0.02); padding: 0.75rem; border-radius: 6px; border-left: 3px solid var(--primary-color);">
+                                <div style="font-size: 0.9em; color: #555; margin-bottom: 0.25rem;">
+                                    <strong>{{ item.source_element }}</strong>
+                                    <span style="font-size: 0.8em; color: #888;">({{ item.source_function }})</span>
+                                </div>
+                                <div style="margin-bottom: 0.25rem;">
+                                    <strong>Decision:</strong> {{ item.translation_decision }}
+                                </div>
+                                <div style="font-style: italic; color: var(--accent-color); font-size: 0.95em;">
+                                    "{{ item.visual_directive }}"
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="analysis-item">
+                        <strong>Translation:</strong>
+                        <p style="background: #f9f9f9; padding: 0.5rem; border-radius: 4px;">
+                            {{ translation.translated_text if translation.translated_text else "No text detected" }}
+                        </p>
+                    </div>
+
+                    <div class="analysis-item">
+                        <strong>Final Generation Prompt:</strong>
+                        <p
+                            style="font-size: 0.85em; color: #666; background: #f0f0f0; padding: 0.75rem; border-radius: 4px; font-family: monospace; white-space: pre-wrap;">
+                            {{ generation_prompt }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div
+            style="text-align: center; margin-top: 2rem; display: flex; justify-content: center; gap: 1rem; align-items: center;">
+            <a href="/" class="button secondary">Back to Home</a>
+
+            <form action="/localize" method="POST" style="margin: 0;" onsubmit="showLoading()">
+                <input type="hidden" name="existing_filename" value="{{ original_filename }}">
+                <input type="hidden" name="target_culture" value="{{ target_culture }}">
+                <input type="hidden" name="additional_prompt" value="{{ additional_prompt }}">
+                <button type="submit" class="button">Regenerate</button>
+            </form>
+
+            <a href="{{ url_for('generated_file', filename=generated_filename) }}" download class="button">Download
+                Image</a>
+        </div>
+    </div>
+
+    <div class="loading-overlay" id="loading">
+        <div class="spinner"></div>
+        <h2>Regenerating...</h2>
+        <p>Applying new variations based on your feedback.</p>
+    </div>
+
+    <script>
+        function showLoading() {
+            document.getElementById('loading').classList.add('active');
+        }
+    </script>
+</body>
+
+</html>
